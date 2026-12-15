@@ -1,0 +1,19 @@
+# Virtual environment
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Instellingen (bevat lokale paden, hoort niet in Git)
+config.ini
+
+# Echte database en exports
+*.db
+*.sqlite
+*.sqlite3
+exports/
+
+# Spyder
+.spyproject/
+.spyderworkspace

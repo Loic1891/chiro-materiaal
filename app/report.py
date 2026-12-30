@@ -25,7 +25,9 @@ def rapport_niet_terug(groep=None):
     ]
     rijen.sort()
 
-    deel = f"_{groep.lower().replace(chr(39), '')}" if groep else ""
+    deel = ""
+    if groep:
+        deel = "_" + groep.lower().replace("'", "")
     bestandsnaam = f"niet_terug{deel}_{date.today()}.csv"
     kopregel = ["Groep", "Materiaal", "Aantal", "Meegenomen op", "Opmerking"]
     return _schrijf_csv(bestandsnaam, kopregel, rijen)

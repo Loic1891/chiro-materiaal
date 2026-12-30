@@ -1,5 +1,6 @@
-"""Domeinklassen van de materiaalregistratie."""
+"""Domeinklassen Materiaal en Gebruik."""
 
+# Vaste lijst van leidingsgroepen (geen aparte tabel)
 GROEPEN = ["Sloebers", "Speelclub", "Rakwi's", "Tito's", "Keti's", "Aspi's"]
 
 
@@ -15,7 +16,7 @@ class Materiaal:
 
     @classmethod
     def van_rij(cls, rij):
-        """Bouwt een Materiaal-object uit een databaserij."""
+        """Maakt een Materiaal uit een databaserij."""
         return cls(
             id=rij["id"],
             naam=rij["naam"],
@@ -47,7 +48,7 @@ class Gebruik:
 
     @classmethod
     def van_rij(cls, rij):
-        """Bouwt een Gebruik-object uit een databaserij."""
+        """Maakt een Gebruik uit een databaserij."""
         return cls(
             id=rij["id"],
             materiaal_id=rij["materiaal_id"],
@@ -60,7 +61,7 @@ class Gebruik:
 
     @property
     def is_terug(self):
-        """True als het materiaal al teruggebracht is."""
+        """True als het materiaal al terug is."""
         return self.datum_terug is not None
 
     def __str__(self):

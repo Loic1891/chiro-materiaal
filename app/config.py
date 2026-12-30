@@ -1,4 +1,4 @@
-"""Het inlezen van de instellingen uit config.ini."""
+"""Instellingen inlezen uit config.ini."""
 
 import configparser
 from pathlib import Path
@@ -9,7 +9,7 @@ CONFIG_FILE = PROJECT_DIR / "config.ini"
 
 
 def _lees_config():
-    """Leest config.ini in en geeft een ConfigParser terug."""
+    """Leest config.ini in."""
     if not CONFIG_FILE.exists():
         raise FileNotFoundError(
             f"Instellingenbestand niet gevonden: {CONFIG_FILE}\n"
@@ -29,13 +29,13 @@ def _maak_absoluut(pad):
 
 
 def get_database_pad():
-    """Geeft het pad naar de SQLite-database."""
+    """Pad naar de SQLite-database."""
     config = _lees_config()
     return _maak_absoluut(config["database"]["path"])
 
 
 def get_export_map():
-    """Geeft de map voor de rapporten en maakt die aan als ze nog niet bestaat."""
+    """Exportmap, wordt aangemaakt als ze nog niet bestaat."""
     config = _lees_config()
     map_pad = _maak_absoluut(config["export"]["folder"])
     map_pad.mkdir(parents=True, exist_ok=True)

@@ -17,11 +17,14 @@ def vraag_tekst(vraag, verplicht=True):
         print("Dit veld is verplicht.")
 
 
-def vraag_getal(vraag, minimum=0, maximum=None):
-    """Vraagt een geheel getal binnen de grenzen."""
+def vraag_getal(vraag, minimum=0, maximum=None, standaard=None):
+    """Vraagt een geheel getal binnen de grenzen. Enter geeft de standaardwaarde."""
     while True:
+        antwoord = input(vraag).strip()
+        if not antwoord and standaard is not None:
+            return standaard
         try:
-            getal = int(input(vraag))
+            getal = int(antwoord)
         except ValueError:
             print("Geef een geheel getal in.")
             continue
@@ -110,6 +113,95 @@ def maak_rapport():
     print(f"Rapport opgeslagen: {pad}")
 
 
+def kies_materiaal():
+    """Vraagt een id en geeft het Materiaal-object, of None als het niet bestaat."""
+    materiaal = db.get_materiaal(
+        vraag_getal("Id van het materiaal: ", minimum=1)
+    )
+    if materiaal is None:
+        print("Onbekend materiaal.")
+    return materiaal
+
+
+def nieuw_materiaal():
+    naam = vraag_tekst("Naam: ")
+    categorie = vraag_tekst("Categorie (bv. spel, sport, knutsel, kamp): ")
+    aantal = vraag_getal("Aantal stuks: ", minimum=0)
+    opmerking = vraag_tekst("Opmerking (optioneel): ", verplicht=False)
+    nieuw_id = db.voeg_materiaal_toe(naam, categorie, aantal, opmerking)
+    print(f"Materiaal toegevoegd met id {nieuw_id}.")
+
+
+def pas_materiaal_aan():
+    materiaal = kies_materiaal()
+    if materiaal is None:
+        return
+    print(materiaal)
+    print("Enter laat de huidige waarde staan.")
+    naam = input(f"Naam [{materiaal.naam}]: ").strip() or materiaal.naam
+    categorie = (
+        input(f"Categorie [{materiaal.categorie}]: ").strip()
+        or materiaal.categorie
+    )
+    buiten = materiaal.aantal_totaal - db.get_beschikbaar(materiaal.id)
+    aantal = vraag_getal(
+        f"Aantal stuks [{materiaal.aantal_totaal}]: ",
+        minimum=buiten,
+        standaard=materiaal.aantal_totaal,
+    )
+    opmerking = (
+        input(f"Opmerking [{materiaal.opmerking or ''}]: ").strip()
+        or materiaal.opmerking
+    )
+    db.wijzig_materiaal(materiaal.id, naam, categorie, aantal, opmerking)
+    print("Materiaal aangepast.")
+
+
+def verwijder_materiaal():
+    materiaal = kies_materiaal()
+    if materiaal is None:
+        return
+    print(materiaal)
+    if input("Zeker verwijderen? (j/n): ").strip().lower() != "j":
+        print("Niet verwijderd.")
+        return
+    db.verwijder_materiaal(materiaal.id)
+    print("Materiaal verwijderd.")
+
+
+def registreer_uit():
+    materiaal = kies_materiaal()
+    if materiaal is None:
+        return
+    beschikbaar = db.get_beschikbaar(materiaal.id)
+    print(f"{materiaal} | beschikbaar: {beschikbaar}")
+    if beschikbaar == 0:
+        print("Er is niets beschikbaar.")
+        return
+    groep = kies_groep()
+    aantal = vraag_getal("Aantal: ", minimum=1, maximum=beschikbaar)
+    datum = vraag_datum("Datum meegenomen")
+    opmerking = vraag_tekst("Opmerking (optioneel): ", verplicht=False)
+    db.registreer_uit(materiaal.id, groep, aantal, datum, opmerking)
+    print("Registratie opgeslagen.")
+
+
+def registreer_terug():
+    open_registraties = db.get_niet_terug()
+    if not open_registraties:
+        print("Alles is al terug!")
+        return
+    for gebruik, naam in open_registraties:
+        print(f"{naam:<18} | {gebruik}")
+    gebruik_id = vraag_getal("Id van de registratie: ", minimum=1)
+    datum = vraag_datum("Datum teruggebracht")
+    opmerking = vraag_tekst("Opmerking (optioneel): ", verplicht=False)
+    if db.registreer_terug(gebruik_id, datum, opmerking):
+        print("Als teruggebracht geregistreerd.")
+    else:
+        print("Registratie niet gevonden of al terug.")
+
+
 MENU = {
     "1": ("Alle materiaal tonen", toon_alle_materiaal),
     "2": ("Materiaal zoeken op naam", zoek_op_naam),
@@ -117,6 +209,11 @@ MENU = {
     "4": ("Wat heeft een groep nog?", toon_niet_terug_per_groep),
     "5": ("Geschiedenis van één materiaal", toon_geschiedenis),
     "6": ("Rapport maken (CSV)", maak_rapport),
+    "7": ("Materiaal toevoegen", nieuw_materiaal),
+    "8": ("Materiaal aanpassen", pas_materiaal_aan),
+    "9": ("Materiaal verwijderen", verwijder_materiaal),
+    "10": ("Materiaal meenemen (registreren)", registreer_uit),
+    "11": ("Materiaal terugbrengen (registreren)", registreer_terug),
 }
 
 

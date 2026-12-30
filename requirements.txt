@@ -1,0 +1,2 @@
+# Deze applicatie gebruikt enkel de standaardbibliotheek van Python
+# (sqlite3, csv, configparser). Er zijn geen externe packages nodig.

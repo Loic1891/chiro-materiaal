@@ -59,7 +59,7 @@ Vereist: Python en Git.
 
 1. Kloon de repository en ga naar de map:
 
-       git clone [url van deze repository]
+       git clone [https://github.com/Loic1891/chiro-materiaal.git]
        cd chiro-materiaal
 
 2. Maak een virtuele omgeving en activeer ze:
